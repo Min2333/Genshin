@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src blob:; style-src 'self'; script-src 'self'; connect-src ws://127.0.0.1:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>同屏 · 游戏共享</title>
+<link rel="stylesheet" href="ui.css">
+<script src="version.js" defer></script>
+<script src="livekit-client.umd.min.js" defer></script><script src="network.js" defer></script><script src="sync.js" defer></script><script src="team.js" defer></script><script src="native-video.js" defer></script><script src="adaptive.js" defer></script><script src="meter.js" defer></script><script src="audience.js" defer></script><script src="health.js" defer></script><script src="diagnosis.js" defer></script><script src="ui.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" width="0" height="0"><defs>
+<symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8m-4-7V8m-3 3 3-3 3 3"/></symbol>
+<symbol id="tv" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3.5"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.3 2c-1.1 1-1.8 1-1.8 2.4m0 3v.1"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m-5 0 5-5"/></symbol>
+<symbol id="gridIcon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="stopIcon" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="guard" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5ZM9 12l2 2 4-5"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="antenna" viewBox="0 0 24 24"><path d="M4 18v-3m5 3v-6m5 6V9m5 9V6" stroke-width="3"/></symbol>
+<symbol id="membersIcon" viewBox="0 0 24 24"><path d="M11 6 6 15m7-9 5 9M8 18h8"/><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/></symbol>
+</defs></svg>
+<main>
+<header>
+<nav aria-label="模式">
+<button id="shareTab" aria-pressed="true" title="打开我的共享"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="14.5" rx="2"/><path d="M8 21h8M12 7v7m-3.5-3.5h7"/></svg>共享屏幕</button>
+<button id="watchTab" aria-pressed="false"><svg><use href="#tv"/></svg>观看队友</button>
+</nav>
+<div class="tools">
+<span id="buildTag" data-version></span>
+<button class="square" id="pinPanel" aria-label="窗口置顶" aria-pressed="false" title="窗口置顶"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l7 7-3 1-4 5v4L4 10h4l5-4zM9 15l-6 6"/></svg></button>
+<button class="square" id="help" title="使用说明" aria-label="使用说明"><svg><use href="#helpIcon"/></svg></button>
+</div>
+</header>
+<button id="net" class="waiting" title="网络连接详情" aria-label="查看使用的网卡和代理状态"><i></i><span id="netLabel">正在检查网络</span><span id="netMore">网络详情 <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></svg></span></button>
+<section id="teamBar"><span id="teamState" role="status">正在检查网络…</span><button id="healthOpen" title="设备自检与脱敏报告">自检</button><button id="prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m5 0h7M4 12h9m5 0h2M4 18h2m5 0h9"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg>设置</button></section>
+<section id="ownBar" aria-label="我的共享" hidden>
+<i></i><span id="ownStatus">我的共享</span>
+<button id="ownSound" title="切换我的共享声音">电脑声开</button>
+<button id="ownStop" title="仅停止我的共享">结束共享</button>
+</section>
+<section id="stage" data-controls="false" aria-label="共享画面">
+<div id="art" aria-hidden="true">
+ <div class="callsign">
+  <svg class="wordmark" viewBox="0 0 134 62" fill="none" aria-hidden="true">
+   <defs><g id="logotype" transform="translate(13 2) skewX(-11)">
+    <path fill-rule="evenodd" d="M0 0H50L55 5V50L48 56H36L32 49H46V8H9V52L0 56ZM13 13H43L40 20H13ZM13 24H42V44H13ZM21 30V38H34V30Z"/>
+    <path fill-rule="evenodd" d="M62 0H114V18H70V32L67 48L56 56L61 33ZM70 7V12H105V7ZM75 21H84L87 26H96L101 21H111L106 26H115V32H108V39H117V45H108V56H100V45H86L83 52L76 56H69L75 49L77 45H70V39H78V32H72V26H78ZM87 32V39H100V32Z"/>
+   </g></defs>
+   <use href="#logotype" fill="#ff5362" x="2.8" y="2"/>
+   <use href="#logotype" fill="#eafcff"/>
+   <path fill="#51eff0" d="M0 40H21L18 43H0ZM45 12H69L65 14H42ZM98 50H134L131 52H94Z"/>
+  </svg>
+  <div class="pulse"><img id="signalMotion" alt="" width="120" height="16" hidden></div>
+ </div>
+ <span class="handle" hidden><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M7 17a5 3 0 0 1 10 0"/><circle cx="12" cy="10" r="3"/></svg><bdi id="heroName"></bdi></span>
+</div>
+<canvas id="assistScreen" hidden></canvas><video id="screen" autoplay playsinline muted disablepictureinpicture hidden></video>
+<div id="gallery" aria-label="队友画面" hidden></div>
+<div id="cover" hidden><i class="spin"></i><strong id="coverTitle"></strong><small id="coverNote"></small></div>
+<div id="live" hidden><i></i><span id="liveText"></span><span id="time"></span></div>
+
+<button class="square" id="full" aria-description="按 Esc 退出全屏" aria-label="全屏观看" hidden><svg><use href="#expand"/></svg></button>
+</section>
+<section id="setup">
+<div class="labelrow"><strong>共享画质</strong><i class="rail" aria-hidden="true"></i><small id="bandwidth"></small></div>
+<div class="profiles" aria-label="目标画质">
+<button data-profile="0" aria-pressed="false">省流<small>720p · 30 帧</small></button>
+<button data-profile="1" aria-pressed="true">流畅<small>720p · 60 帧</small></button>
+<button data-profile="2" aria-pressed="false">清晰<small>1080p · 30 帧</small></button>
+<button data-profile="3" aria-pressed="false">高清<small>1080p · 60 帧</small></button>
+</div>
+<label class="row">
+<svg><use href="#speaker"/></svg>
+<span><b>共享声音</b><small id="audioHelp">窗口只传应用声，整屏排除 Oopz</small></span>
+<input type="checkbox" id="sound" checked role="switch" aria-label="共享声音">
+</label>
+<div class="cloudInfo"><svg aria-hidden="true"><use href="#antenna"/></svg><small>只需上传一路画面，由服务器分发给队友</small></div>
+<div id="shareChoices">
+<button id="start" class="primary" title="先选择窗口，确认后开始共享"><svg><use href="#monitor"/></svg>共享窗口</button>
+<button id="startMonitor" class="primary" title="确认后共享选中的整块显示器，包括上面的通知和其他窗口"><svg><use href="#expand"/></svg>共享整屏 · 无黄框</button>
+</div>
+<small class="note">开屏后，持有这份新版工具的人均可观看。</small>
+</section>
+<section id="session" hidden>
+<div class="labelrow">
+<strong id="audience" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2-4.5 5.8-7 10-7s8 2.5 10 7c-2 4.5-5.8 7-10 7s-8-2.5-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+<span id="audienceCount" role="status" aria-atomic="true"></span>
+</strong>
+<strong id="summary"></strong><small id="resolution"></small>
+</div>
+<div id="hostPanel" hidden>
+<ul id="audienceList" aria-label="正在观看我的共享" hidden></ul>
+<label class="row" for="liveSound">
+<svg><use href="#speaker"/></svg>
+<span><b id="liveSoundTitle">共享电脑声音</b><small id="liveSoundText">排除 Oopz 和麦克风</small></span>
+<input type="checkbox" id="liveSound" role="switch" aria-label="共享电脑声音" checked>
+</label>
+<small id="tip">持有这份工具的人可以直接观看。</small>
+</div>
+<div id="watchPanel" hidden>
+<div class="volume" id="volumeBar"><button class="square" id="mute" title="切换声音" aria-label="切换声音"><svg><use href="#quiet"/></svg></button><input type="range" id="gain" aria-label="队友音量" min="0" max="100" value="70"><small id="soundState"></small></div>
+<div id="echoRow" hidden><small id="echoNotice">可能回传队友声音</small><button id="listenApp" type="button" hidden>只传应用声</button></div>
+</div>
+<small id="assistNote" hidden></small>
+<div class="labelrow stats">
+<span id="route"></span><span id="traffic"></span>
+<button id="statsToggle" type="button" aria-expanded="false" aria-controls="meter" title="查看网络和性能数据"><svg aria-hidden="true" viewBox="0 0 18 16"><path d="M1 9h4l2.5-6L11 13l2-4h4"/></svg>性能</button>
+</div>
+<div id="meter" role="group" aria-label="网络与性能" hidden>
+<span id="meterRate"></span><span id="meterLoss"></span><span id="meterWork"></span><span id="meterHint"></span><button id="healthLive" type="button" title="查看卡顿分析和复制诊断报告">查看诊断 ›</button>
+</div>
+<div class="actions">
+<button id="pause" hidden>暂停共享</button>
+<button id="stop" class="stop"><svg><use href="#stopIcon"/></svg><span>结束共享</span></button>
+
+</div>
+</section>
+<div id="notice" role="status" hidden></div>
+<form id="join" autocomplete="off" hidden>
+<div class="labelrow"><strong>正在共享的队友</strong><small>点名字切换观看</small></div>
+<div id="roster"></div>
+<small id="nameHelp" hidden>部分队友的 Oopz 昵称暂不可用，先用编号区分。</small>
+<small class="note">组内成员可见你的 Oopz 昵称和观看状态。</small>
+</form>
+<footer><svg><use href="#guard"/></svg>关闭窗口后，同屏会在托盘继续运行</footer>
+</main>
+<dialog id="pathDialog" aria-labelledby="pathTitle">
+<div class="labelrow"><strong id="pathTitle">网络详情</strong><button class="square" id="pathClose" aria-label="关闭网络详情"><svg><use href="#cross"/></svg></button></div>
+<div id="pathBody">
+<div class="diagnostic"><span>物理网卡</span><b id="cardNow">检查中</b><span>系统代理</span><b id="proxyNow">检查中</b><span>屏幕传输</span><b id="mediaNow">检查中</b><span>连接服务</span><b id="serviceNow">未连接</b></div>
+<div id="routeGrid" role="group" aria-label="系统参考出口与实际目标拦截">
+<span>IPv4 参考出口<b id="route4">检查中</b></span>
+<span>IPv6 参考出口<b id="route6">检查中</b></span>
+<span>累计拦截<b id="routeBlocks">0 次</b></span>
+</div>
+<p id="securityNow"></p>
+<p id="helpNow"></p>
+<div class="line"></div>
+<div class="labelrow"><label for="adapter">网卡选择</label><small id="excluded"></small></div>
+<select id="adapter" aria-describedby="adapterHint"></select>
+<small id="adapterHint">默认固定使用物理网卡。可手选网线或 Wi-Fi，断开时停止。</small>
+<label class="compact" id="strictChoice"><span>严格检查系统路由</span><input type="checkbox" id="strictRoute" role="switch" aria-describedby="strictHint"></label>
+<small id="strictHint">严格检查对连接北京服务器生效。出口不符或无法确认时不发送。</small>
+</div>
+<div id="pathFoot">
+<p id="probeText" role="status"></p>
+<div class="actions"><button id="bindTest" title="仅在本机测试网卡绑定">测试绑定</button><button id="probe" title="检查与北京服务器的连接">检测线路</button><button id="pathApply">应用选择</button></div>
+</div>
+</dialog>
+<dialog id="healthPanel" aria-labelledby="healthTitle">
+<div class="labelrow"><strong id="healthTitle">同屏诊断 <small data-version></small></strong><button class="square" id="healthClose" aria-label="关闭诊断"><svg><use href="#cross"/></svg></button></div>
+<div id="healthBody">
+<div id="pulsePanel"><b id="pulseTitle">连接状态</b><p id="pulseNote"></p><small id="pulseSync"></small></div>
+<div class="labelrow"><b>设备自检</b><small id="testState" role="status">尚未检测</small></div>
+<div id="testRows"></div>
+<p id="testNote">用测试图和静音样本检查 H.264 和 Opus，不录屏、不开麦、不测速。实际画质和声音隔离需开屏验证。</p>
+<details id="reportView"><summary>预览脱敏报告</summary><textarea id="reportText" readonly aria-label="脱敏诊断报告" rows="7" spellcheck="false"></textarea></details>
+<small id="copyState" role="status">报告不含昵称、IP、设备名和窗口标题。</small>
+</div>
+<div class="actions"><button id="copyReport">复制报告</button><button id="testStart" class="primary">一键自检</button></div>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<div class="labelrow"><strong id="settingsTitle">同屏设置 <small data-version></small></strong><button class="square" id="done" aria-label="关闭设置"><svg><use href="#cross"/></svg></button></div>
+<div id="settingsBody">
+<div class="compact" id="nameSetting"><span>我的 Oopz 昵称</span><span id="selfDisplay" dir="auto">暂未获取</span></div>
+<small id="selfHint">请确认已登录 Oopz。未获取昵称时，队友仍可按编号观看。</small>
+<section class="optionsGroup" aria-labelledby="tuneLabel">
+<h3 id="tuneLabel">开屏优化</h3><small>三人同时开屏时，1080p 会根据帧率调整。四人最高 960p，五人及以上以 720p 为目标。负载减轻后自动恢复。</small>
+<label class="compact">窗口共享声音<select id="soundScope"><option value="app">仅所选应用</option><option value="system">电脑声音</option></select></label>
+<small>仅应用会包含该程序的其他标签页。整屏始终采集电脑声并排除 Oopz，不采集麦克风。</small>
+<label class="compact tuneRow"><span>画质稳定<small>过滤短暂波动，减少画质切换</small></span><input id="stable" type="checkbox" role="switch" checked></label>
+<label class="compact tuneRow"><span>游戏优先<small>高负载时适度减轻负担，优先保住 50 帧</small></span><input id="gameGuard" type="checkbox" role="switch" checked></label>
+<label class="compact tuneRow"><span>智能调节码率<small>按本机到北京的线路动态调节</small></span><input id="smart" type="checkbox" role="switch" checked></label>
+<label class="compact"><span>上传预算</span>
+<select id="uploadMbps" aria-describedby="uploadHelp">
+<option value="0" selected>自动</option><option value="3">3 Mbps</option><option value="5">5 Mbps</option><option value="8">8 Mbps</option><option value="10">10 Mbps</option><option value="15">15 Mbps</option><option value="20">20 Mbps</option><option value="30">30 Mbps</option><option value="50">50 Mbps</option><option value="80">80 Mbps</option><option value="100">100 Mbps</option>
+</select></label>
+<label class="compact">视频上限<input id="videoLimit" type="number" inputmode="numeric" min="0" max="20000" step="1" placeholder="自动" aria-describedby="rateHelp"><span>kbps</span></label>
+<small id="rateHelp">留空或 0 为自动。可填 500–20000 kbps。实际码率随网络变化。</small>
+<small id="uploadHelp">视频仅上传一份。音频等开销另计。</small>
+</section>
+<section class="optionsGroup" aria-labelledby="streamLabel">
+<h3 id="streamLabel">观看与解码</h3>
+<label class="compact">解码方式<select id="decode"><option value="auto">自动 · 优先硬件</option><option value="cpu">CPU 软件解码</option></select></label>
+<small>每次只看一位队友，切换画面不会中断自己的共享。</small>
+<small>修改解码方式后，保存时会重新加载面板。</small>
+</section>
+<section class="optionsGroup" aria-labelledby="screenLabel">
+<h3 id="screenLabel">界面</h3>
+<label class="compact fxChoice"><span>界面动效<small>进页面时播放一次，开屏和观看时停用</small></span><input id="effects" type="checkbox" role="switch" checked></label>
+</section>
+<details id="settingsInfo"><summary>视频格式与昵称说明</summary>
+<p>开屏统一发送 H.264 视频，开启共享声音时同时发送 Opus 音频。解码方式只影响本机观看。</p>
+<p>连入房间时，服务器和同组成员可见你的 Oopz 昵称。观看列表由客户端报告，昵称和名单均不能用于验证身份。</p>
+</details>
+</div>
+<div class="settingsFoot"><button class="primary" id="save">保存设置</button></div>
+</dialog>
+<dialog id="warn"><strong>确认本次网络</strong><p id="why"></p><p id="warnRoute"></p>
+<p><span id="warnForward"></span>本次打开期间同一线路不再提醒。</p>
+<div class="actions"><button id="cancelRisk">暂不连接</button><button id="acceptRisk">继续使用</button></div></dialog>
+<dialog id="appSoundChoice" aria-labelledby="appSoundTitle" aria-describedby="appSoundNote">
+<strong id="appSoundTitle">只共享这个应用的声音？</strong>
+<bdi id="appSoundName"></bdi>
+<p id="appSoundNote">队友只能听到这个程序及其子进程的声音，听不到其他电脑声。切换不会改变你收听队友的音量。</p>
+<p>暂停再继续，仍只传这个应用的声音。重新打开声音仍使用本次声源。</p>
+<div class="actions"><button id="appSoundCancel" autofocus>取消</button><button id="appSoundConfirm">只传应用声</button></div>
+</dialog>
+<dialog id="guide">
+<div class="labelrow"><strong>怎么一起看？</strong><button id="closeHelp" class="square" aria-label="关闭说明"><svg><use href="#cross"/></svg></button></div>
+<p><b>打开面板</b>　安装完成后面板会自动打开。以后从桌面「Oopz」快捷方式启动时，同屏会在托盘待机。点 Oopz 顶部搜索框右侧的「同屏」即可打开面板，不会自动共享。</p>
+<p><b>没看到入口？</b>　先把 Oopz 窗口拉宽。部分版本不支持顶栏入口，可双击桌面「同屏面板」，或点右下角托盘的同屏图标。兼容的观看页也有「同屏」按钮。</p>
+<p><b>开屏</b>　点「共享窗口」或「共享整屏 · 无黄框」打开选择器，可在里面切换类别。选中画面确认后尝试连接。等待时可点「取消开屏」停止采集。整屏会包含该显示器上的其他窗口和通知，显示器切换或断开时会停止共享。</p>
+<p><b>记住选择</b>　自动记住画质。上次成功共享的类型会高亮，仍需手动选择并确认画面。</p>
+<p><b>共享边框</b>　整屏优先使用无黄框采集。启动失败会自动重试，再失败会对同一块屏幕启用兼容模式。兼容模式和窗口共享在 Windows 允许时隐藏黄框。右键托盘里的同屏图标可停止共享。</p>
+<p><b>一起看</b>　大家可以同时开屏。每次观看一位队友，点其他名字就能切换，不影响自己的共享。移动鼠标，点画面右上角进入全屏。按 Esc 退出全屏。</p>
+<p><b>谁在看</b>　开屏后，在「共享屏幕」页查看当前观看人数和昵称。鼠标停在昵称上可看全名。昵称暂不可用时显示「未提供昵称」。昵称仅供辨认，不能验证身份。</p>
+<p><b>队友发现</b>　同屏会自动查找组内正在开屏的队友，断线后自动重试。进入房间时服务器和组内成员可见你的 Oopz 昵称和观看状态。未获取昵称时显示编号，不影响观看。</p>
+<p><b>声音来源</b>　窗口默认只传所选程序及其子进程，可能包含其他标签页和游戏内语音。无法单独采集时只发送画面。设置里可改用电脑声。整屏排除 Oopz，在能确认共同进程时也排除同屏，其他软件和通知仍可能被听到。</p>
+<p><b>诊断</b>　点设置旁的「自检」检查设备。最近 60 秒的最低采样帧率仅保留在本机内存中。共享或观看时展开「性能」查看卡顿判断和音画同步状态。点击诊断可复制脱敏报告，只保留本次面板的检测结果。</p>
+<p><b>电脑声音</b>　每次开屏默认开启，开屏前和共享中都能关。边开屏边收听时，队友的声音可能会传回去。</p>
+<p><b>队友音量</b>　默认 70%。点喇叭静音或恢复，拖动滑条调节音量。切换时自动停止上一路声音，同一场共享保留音量。全屏时移动鼠标即可调节。</p>
+<p><b>只传应用声</b>　选中单个程序的窗口后，如果出现「只传应用声」，可确认程序名称后切换。此时只传该程序及子进程的声音。静音再开仍保持所选声源。</p>
+<p><b>卡顿或黑屏</b>　建议用无边框窗口运行游戏。出现画面中断时，先检查网络详情。观看时黑屏可先退出观看，在设置中切换到「CPU 软件解码」，保存后再试。</p>
+<p><b>观看权限</b>　只把新版安装包发给信任的人，持有者离开语音频道也能看。建议队友都安装同一版本。观看名单由客户端报告，仅供参考。</p>
+<p><b>北京服务器</b>　音视频加密传输到服务器，再由服务器转发给观看者。服务器可以处理媒体内容。每人只上传自己的画面和声音，队友不代传。</p>
+<p><b>选择网卡</b>　默认绑定物理网卡，点网络详情可手动指定。即使跳过系统代理，VPN 或加速器驱动仍可能接管流量。</p>
+<p><b>检查出口</b>　「测试绑定」只检查本机能否绑定当前网卡，「检测线路」会连接外部服务。「严格检查系统路由」默认关闭。开启后会对每个实际目标检查出口，不一致或查不到时拒绝发送。上方 IPv4、IPv6 出口仅供参考，累计拦截以实际目标为准。</p>
+<p><b>收进托盘</b>　点面板的 × 会保留共享、观看和声音。找不到托盘图标时先点 ∧。右键图标可停止共享或观看，也可选「退出同屏」断开所有连接。</p>
+<p><b>重新打开</b>　退出同屏后，双击桌面「同屏面板」就能重开。若 Oopz 没有运行，这个快捷方式也会启动 Oopz。</p>
+<p><b>独立窗口</b>　点版本号旁的图钉可置顶，再点一次取消。退出同屏后恢复普通窗口。最小化 Oopz 或把它收进托盘不影响连接。彻底退出 Oopz 会一并关闭同屏。</p>
+<p><b>安装与维护</b>　安装一次即可，平时可从桌面「Oopz」或开始菜单「Oopz 同屏」启动。再次打开安装包可以调整启动方式、修复入口或卸载同屏。</p>
+<p>连续 10 秒无人观看时，画面采集自动降到每秒 2 帧。有人进入即恢复，声音选择保持不变。手动暂停后仍需自己点继续。</p>
+<small>同屏 <span data-version></span> · 独立于 Oopz，未接入其账号或频道。<br>LiveKit Client 2.26.3 · Apache 2.0<br>Pion WebRTC 网络组件 · MIT · Pion 社区</small>
+</dialog>
+</body></html>

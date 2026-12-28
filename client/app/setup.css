@@ -1,0 +1,134 @@
+*{box-sizing:border-box}
+:root{
+ color-scheme:dark;
+ --ink:#090e17;--box:#141925;--fg:#eaf6f7;--sub:#abbccd;--cyan:#51eff0;
+ --red:#ff5362;--yellow:#efff47;--line:#2b394a;
+ font:14px/1.48 "Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;
+ background:var(--ink);color:var(--fg);scrollbar-color:#324354 var(--ink);scrollbar-width:thin
+}
+body,h1,p{margin:0}
+[hidden]{display:none!important}
+body{overflow-x:hidden;background:linear-gradient(116deg,#1022324a,transparent 35%),var(--ink)}
+button,input{font:inherit;cursor:pointer}
+button{border:0;color:var(--cyan);padding:4px 0;background:none}
+button:hover:not(:disabled){color:#bcfcff}
+button:disabled,input:disabled{cursor:default;opacity:.56}
+button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+small,p{color:var(--sub)}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square;stroke-linejoin:bevel;flex:none}
+main{max-width:620px;min-height:100dvh;padding:15px 19px 11px;display:flex;flex-direction:column;margin:auto}
+main>*{flex-shrink:0}
+.hero{
+ position:relative;isolation:isolate;padding:14px 18px 13px;flex:1 0 auto;min-height:121px;max-height:168px;
+ display:flex;flex-direction:column;justify-content:center;
+ background:linear-gradient(90deg,#081420 0%,#081420f0 30%,#08142087 51%,#0b132000 77%),
+ linear-gradient(0deg,#090e1799,transparent 42%),url("terminal.webp") 68% 42%/cover no-repeat,
+ repeating-linear-gradient(90deg,#54e9fc13 0 1px,transparent 1px 19px),radial-gradient(ellipse at 83% 45%,#195262,#0f1529);
+ clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,10px 100%,0 calc(100% - 10px));
+ box-shadow:inset 0 0 0 1px #51eff04a
+}
+.hero::before,.hero::after{content:"";position:absolute;pointer-events:none}
+.hero::before{width:54px;top:0;left:0;height:3px;background:var(--cyan)}
+.hero::after{bottom:9px;right:12px;width:30px;height:7px;transform:skewX(-30deg);background:repeating-linear-gradient(90deg,var(--red) 0 5px,transparent 5px 8px)}
+.badge,.row,.entryTitle,.private,label,.bottom{display:flex}
+.badge{align-items:center;color:var(--cyan);gap:8px;font-weight:700;font-size:15px;letter-spacing:1px}
+.badge span{font:600 11px/1 Consolas,monospace;color:#91abbf;letter-spacing:1.3px;border-left:1px solid #42536b;padding-left:9px}
+.hero h1{margin:9px 0 5px;font-size:24px;line-height:1.25;font-weight:750;letter-spacing:.3px;text-shadow:0 1px 7px #05101c}
+.hero p{font-size:12px;line-height:1.6;color:#d3e4ee;max-width:15em;text-shadow:0 1px 3px #080d1d}
+main:not(:has(.bottom>button:not([hidden]))) .hero{max-height:188px}
+main:not(:has(.bottom>button:not([hidden]))) .hero p{max-width:13em}
+main:has(#notice:not([hidden])) .hero{min-height:92px;padding-top:7px;padding-bottom:7px}
+main:has(#notice:not([hidden])) h1{margin-top:5px;margin-bottom:3px}
+main:has(#notice:not([hidden])) .private{margin-top:7px;margin-bottom:7px}
+main:has(#notice:not([hidden])) .features{margin-top:8px;margin-bottom:9px}
+.folder{margin-top:11px;padding:8px 12px 9px;background:var(--box);border:1px solid var(--line);position:relative}
+.row{align-items:center;justify-content:space-between}
+.folder .row{gap:8px}
+.folder .row svg{color:var(--cyan)}
+.folder strong{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#browse{font-size:12px;line-height:1.5;flex:none;color:var(--cyan);background:#112c36;border:1px solid #26515e;padding:3px 10px}
+#browse:hover{background:#1f424e;color:white}
+#path{margin:3px 0 0 26px;font:12px/1.55 Consolas,"Microsoft YaHei UI",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.features{display:grid;gap:3px;margin:13px 1px 15px;padding-left:11px;border-left:2px solid #297777}
+.entryTitle{align-items:center;justify-content:space-between;gap:6px;color:var(--cyan);min-height:23px}
+.entryTitle strong{font-size:14px;line-height:1.45;font-weight:600}
+.features p{font-size:12.5px;line-height:1.5;color:#c1d1df;text-wrap:pretty}
+.features[data-state=fallback]{border-color:#b88748}
+.features[data-state=fallback] .entryTitle{color:#ffd095}
+.features[data-state=pending]{border-color:var(--line)}
+.features[data-state=pending] .entryTitle{color:var(--fg)}
+.options{display:grid;gap:7px}
+label{cursor:pointer;gap:11px;align-items:flex-start;padding:8px 12px;background:var(--box);border:1px solid var(--line);font-size:13px;font-weight:600}
+label:hover{border-color:#4d6979;background:#182431}
+label:has(input:checked){background:#102934;border-color:#2f8895}
+label:has(input:focus-visible){border-color:var(--yellow)}
+label small{display:block;font-weight:400;font-size:12px;line-height:1.55;color:#aebdce}
+input[type=checkbox]{appearance:none;display:grid;place-items:center;width:18px;height:18px;margin:1px 0 0;flex:none;border:1.5px solid #758a9c;background:#090f19}
+input[type=checkbox]:checked{background:var(--cyan);border-color:var(--cyan)}
+input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border:solid #061d27;border-width:0 0 2.4px 2.4px;transform:translate(0,-1px) rotate(-45deg)}
+#notice{margin:9px 0 0;padding:6px 10px;border-left:2px solid var(--red);background:#ff536211;font-size:12px;color:#ffafb5;line-height:1.55;overflow-wrap:anywhere}
+#notice.good{border-color:var(--cyan);background:#51eff00c;color:#abf1ef}
+.private{align-items:flex-start;gap:8px;margin:10px 2px}
+.private svg{color:#ff818e;margin:0;flex:none}
+#privacy{font-size:12px;line-height:1.55;color:#bccbd8;text-wrap:pretty}
+.primary{display:block;position:relative;width:100%;min-height:44px;background:var(--yellow);color:#11170c;font-size:16px;font-weight:700;letter-spacing:.5px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.primary::after{content:"";position:absolute;top:50%;right:19px;width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.primary:hover:not(:disabled){color:#000;background:#f5ff8e}
+.primary:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--cyan)}
+.primary:disabled{background:#283441;color:#ccdae2;opacity:1}
+.bottom{align-items:center;justify-content:center;gap:26px;font-size:12px;margin-top:5px;min-height:23px}
+.bottom:not(:has(button:not([hidden]))){display:none}
+.legal{display:block;text-align:center;font-size:11px;color:#8da0b4;margin-top:7px}
+#remove,#yes{color:#ff8b98}
+#remove:hover:not(:disabled),#yes:hover{color:#ffd0d4}
+dialog{padding:20px;max-width:min(365px,94%);background:var(--box);color:var(--fg);border:1px solid #39485c;border-top:3px solid var(--red)}
+dialog::backdrop{background:#030710cc}
+dialog strong{font-size:17px}
+dialog p{margin:12px 0 16px;line-height:1.7;font-size:13px}
+dialog button{min-width:42%;border:1px solid #455569;color:var(--fg);padding:7px 12px}
+#yes{border-color:#88454f;background:#42232e}
+@media(max-height:608px), (max-width:420px){
+ main{padding:11px 14px 10px}
+ .hero{min-height:109px;padding:10px 14px}
+ .hero h1{font-size:21px;margin:7px 0 4px}
+ .folder{margin-top:9px;padding:7px 11px}
+ .features{margin:10px 1px;gap:2px}
+ .features p{font-size:12px}
+ .entryTitle strong{font-size:13px}
+ #diagram{width:104px}
+ label{padding:7px 10px}
+ .primary{min-height:40px}
+ main:has(#notice:not([hidden])) .features{margin-block:6px}
+ main:has(#notice:not([hidden])) .private{margin-block:5px}
+ #notice{margin-top:6px}
+}
+@media(max-width:380px){
+ main{padding:10px}
+ .hero{background-position:0 0,0 0,61% 43%,0 0,0 0}
+ .hero h1{font-size:19px}
+ .hero p{font-size:11px}
+ .folder strong{font-size:13px}
+ label{gap:9px}
+ label small{font-size:11px}
+ #privacy,.legal{font-size:11px}
+}
+@media(max-width:374px){#diagram{display:none}}
+@media(max-height:560px){
+ .hero{padding-block:7px;min-height:98px}
+ .hero h1{margin:4px 0 3px}
+ .folder{padding-block:5px;margin-top:7px}
+ .features{margin-block:8px}
+ .options{gap:5px}
+ label{padding-block:6px}
+ .private{margin-block:7px}
+ .bottom{margin-top:3px}
+ .legal{margin-top:4px}
+ #notice{margin-top:5px;padding-block:4px}
+}
+@media(max-height:550px) and (max-width:420px){
+ main:has(#notice:not([hidden])) .hero{min-height:62px;padding-block:5px}
+ main:has(#notice:not([hidden])) h1{margin:3px 0 0}
+ main:has(#notice:not([hidden])) .hero p{display:none}
+}
+@media(forced-colors:active){input[type=checkbox]{appearance:auto}}
+

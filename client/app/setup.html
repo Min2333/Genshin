@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>安装同屏</title>
+<link rel="stylesheet" href="setup.css">
+<script src="version.js" defer></script>
+<script src="setup.js" defer></script>
+</head>
+<body>
+<main>
+<div class="hero">
+<div class="badge">
+<svg width="26" height="24" viewBox="0 0 28 26" aria-hidden="true"><path d="M2 4h21l3 3v13H5l-3-3zM9 24h10M14 20v4M10 13l4-4 4 4M14 9v7"/></svg>
+同屏 <span>OOPZ</span><span data-version></span></div>
+<h1 id="title">一起看队友的屏幕</h1>
+<p id="subtitle">安装后会打开面板。北京服务器统一转发，可同时开屏和观看。</p>
+</div>
+<section class="folder">
+<div class="row"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h7l2 2h10v12H2zM2 11h19"/></svg><strong id="found">正在查找 Oopz</strong><button type="button" id="browse">选择位置</button></div>
+<p id="path" title=""></p>
+</section>
+<section class="features" id="entry" aria-labelledby="header">
+<div class="entryTitle">
+<strong id="header">正在检查 Oopz 入口</strong>
+<svg id="diagram" viewBox="0 0 122 26" width="122" height="26" aria-hidden="true" hidden>
+<rect x="1" y="2" width="62" height="22" rx="11" stroke="#455966" stroke-width="1" fill="#141e29"/>
+<g stroke="#93adbf" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="m14.8 14.8 3 3M24 13h27"/></g>
+<rect x="70" y="2" width="51" height="22" rx="11" stroke="currentColor" stroke-width="1" fill="#10303b"/>
+<path d="M78 9h10v7H78zM81 18h4" stroke-width="1.25"/>
+<text x="92" y="17" stroke="none" fill="currentColor" font-size="11" font-weight="600">同屏</text>
+</svg>
+</div>
+<p id="html">保留原有共享功能。</p>
+<p id="trayHint">从 Oopz 快捷方式启动时，同屏会自动收进托盘。</p>
+</section>
+<div class="options" role="group" aria-label="启动选项">
+<label><input type="checkbox" id="direct"><span>直接启动已安装的 Oopz<small>跳过前置启动器。Oopz 仍可能要求更新。</small></span></label>
+<label><input type="checkbox" id="login"><span>登录 Windows 后等待 Oopz 启动<small>添加登录快捷方式。等不到 Oopz 时自动退出。</small></span></label>
+</div>
+<p id="notice" role="status" hidden></p>
+<div class="private"><svg width="17" height="19" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 2 3 5v7c0 5 5 10 9 12 4-2 9-7 9-12V5ZM12 8v6m0 3v.5"/></svg>
+<p id="privacy">只把安装包发给信任的队友。拿到同一份包的人都可以观看你主动共享的画面。</p></div>
+<button id="apply" class="primary" disabled>一键安装并打开</button>
+<div class="bottom"><button id="open" hidden>打开已安装的同屏</button><button id="remove" hidden>卸载同屏</button></div>
+<small class="legal">同屏 <span data-version></span> · 保留原有共享 · 本机链接仅用于打开面板</small>
+</main>
+<dialog id="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+<strong id="confirmTitle">卸载同屏并移除入口？</strong>
+<p id="confirmText">将删除同屏程序，移除添加的入口并还原快捷方式。Oopz、同屏设置和备份会保留。</p>
+<div class="row"><button id="cancel" autofocus>取消</button><button id="yes">确认卸载</button></div>
+</dialog>
+</body></html>

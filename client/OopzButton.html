@@ -1,0 +1,25 @@
+<style>
+#tp-oopz-open{
+ --tp-edge:#326f78;--tp-fill:#0d222b;--tp-light:#51eff0;
+ position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;gap:.4rem;
+ box-sizing:border-box;height:2.4rem;min-width:22px;padding:0 .8rem;border:1px solid transparent;border-radius:0;
+ color:#9af1f2;background:transparent;font:500 1.16rem/1.2 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-app-region:no-drag;user-select:none
+}
+#tp-oopz-open::before,#tp-oopz-open::after{
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))
+}
+#tp-oopz-open::before{--cut:5px;inset:-1px;background:var(--tp-edge)}
+#tp-oopz-open::after{--cut:4px;inset:0;background:var(--tp-fill)}
+#tp-oopz-open svg{width:1.55rem;height:1.55rem;flex:none;color:var(--tp-light)}
+#tp-oopz-open svg,#tp-oopz-open svg *,#tp-oopz-open span{pointer-events:none}
+#tp-oopz-open:hover{--tp-edge:#51eff0;--tp-fill:#113842;color:#eaf6f7}
+#tp-oopz-open:focus-visible{--tp-edge:#efff47;--tp-fill:#102d37;color:#eaf6f7;outline:2px solid #efff47;outline-offset:2px}
+#tp-oopz-open:active{--tp-fill:#51eff0;--tp-edge:#51eff0;--tp-light:#09161f;color:#09161f}
+@media(max-width:405px){#tp-oopz-open{padding:0;width:2.6rem}#tp-oopz-open span{display:none}}
+@media(forced-colors:active){#tp-oopz-open{border-color:ButtonText}#tp-oopz-open::before,#tp-oopz-open::after{display:none}#tp-oopz-open:focus-visible{outline-color:Highlight}}
+</style>
+<a id="tp-oopz-open" data-webview-ignore href="tongping-oopz://panel" title="点击打开或恢复同屏 · 开屏或观看队友" aria-label="打开或恢复同屏" draggable="false">
+<svg data-webview-ignore viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 4h16l4 4v10H6l-4-4ZM12 18v3m-5 0h10"/><path d="M10 7.6 16 11l-6 3.4Z" stroke="none" fill="currentColor"/></svg><span data-webview-ignore>同屏</span>
+</a>
