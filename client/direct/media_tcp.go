@@ -243,7 +243,7 @@ func (c *mediaPort) readFrame(conn net.Conn, b []byte) (int, net.Addr, error) {
 			packet = buf[:n]
 		}
 		if c.permit(packet, a) {
-			c.pending = packet
+			c.queueInbound(packet)
 		}
 	}
 }

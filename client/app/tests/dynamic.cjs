@@ -36,7 +36,10 @@ function start(h=1080,fps=60){
  assert.equal(await tick(5),720);
  assert.equal(await tick(9,55,60,24),720);
  paused=7;assert.equal(await tick(9,60,60,20),1080);paused=0;
- assert.equal(await start()(3,10,60,2),720);
+ const ramp=start();
+ assert.equal(await ramp(3,10,60,3),1080);
+ assert.equal(await ramp(3,55,60,6),1080);
+ assert.equal(await start()(3,10,60,5),720);
  assert.equal(await start()(3,50,60,28),1080);
  assert.equal(await start(1080,30)(4,30,30,5),960);
  assert.equal(await start(720)(7,8,60,5),720);

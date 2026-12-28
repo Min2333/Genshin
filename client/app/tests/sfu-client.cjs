@@ -249,6 +249,8 @@ function addPeer(suffix){
  assert.equal(hasTimer(16000),true);assert.equal(run('team.online'),false);
  room.emit(LK.RoomEvent.SignalConnected);
  const peer=run('new RTCPeerConnection({})');
+ peer.connectionState='connecting';
+ peer.sctp={transport:{state:'connecting'}};
  peer.emit('icecandidate',{candidate:{type:'relay',candidate:'PRIVATE'}});
  peer.emit('icecandidateerror',{errorCode:701,errorText:'PRIVATE'});
  peer.iceConnectionState='checking';peer.emit('iceconnectionstatechange');
@@ -264,6 +266,7 @@ function addPeer(suffix){
  const report=run('ui.reportText.value');
  assert.match(report,/8443 累计字节 发 235 \/ 收 137/);
  assert.match(report,/N13/);
+ assert.match(report,/PC1 connecting ICE checking DTLS connecting/);
  assert.doesNotMatch(report,/PRIVATE|MOCK|192\.0\.2\.1|127\.0\.0\.1|secret|测试昵称/);
  run('ui.healthClose.onclick()');
  resetRoute('nat');

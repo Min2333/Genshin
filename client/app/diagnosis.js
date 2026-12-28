@@ -119,6 +119,7 @@ const Diagnostics=(()=>{
   const count=k=>Number.isSafeInteger(net[k])&&net[k]>=0?String(net[k]):'—';
   const lines=['同屏 v'+TP_VERSION+' · 本机诊断',s.title,s.note,...s.text,
    '网络 '+(net.checking?'检查中':net.bound?'已绑定':'未确认绑定')+' · '+(net.strict?'严格路由':'常规路由')+' · '+'北京服务器',
+   'WebView2 内核 '+(globalThis.navigator?.userAgent?.match(/(?:Edg|Chrome)\/(\d{1,4})\./)?.[1]||'未知'),
    '连接 '+(team.online?(net.mediaActive>0?'已连入 · 加密 8443':net.tcpFlows>0?'已连入 · TCP 备用':'已连入'):team.progress),
    ...(!team.online&&team.issue?['上次提示 '+team.issue]:[]),
    '登录成功 '+count('config')+' · 信令请求 '+count('signal')+' · 媒体分配 '+count('directFlows')+' · 路由拦截 '+count('routeBlocks'),
@@ -126,6 +127,7 @@ const Diagnostics=(()=>{
    '8443 累计字节 发 '+count('mediaTx')+' / 收 '+count('mediaRx'),
    'ICE 累计 发 '+count('iceSent')+' / 收 '+count('iceReceived')+' · 超时 '+count('iceTimeouts')+' · 重试 '+count('iceRetried'),
    'DTLS 累计 发 '+count('dtlsSent')+' / 收 '+count('dtlsReceived')+' · RTC 丢弃 '+count('rtcDropped'),
+   'DTLS 最大包 发/收 '+count('dtlsMaxSent')+'/'+count('dtlsMaxReceived')+' B · 明文头告警 '+count('dtlsAlertSent')+'/'+count('dtlsAlertReceived'),
    ...team.attempts(),
    '视频上限 '+(Adaptive.limit()||'自动')+(Adaptive.limit()?' kbps':''),
    running?'自检进行中':results.length?'上次本机自检':'尚未自检'];

@@ -175,7 +175,7 @@ func TestLocalTLSBidirectionalAndCancel(t *testing.T) {
 	}
 	req := stun.MustBuild(stun.TransactionID, stun.BindingRequest, stun.Fingerprint).Raw
 	resp := stun.MustBuild(stun.TransactionID, stun.BindingSuccess, stun.Fingerprint).Raw
-	dtls := append([]byte{22, 254, 253}, make([]byte, 10)...)
+	dtls := append(append(observedRecord(22, 74), observedRecord(23, 32)...), observedRecord(21, 15)...)
 	rtp := append([]byte{128}, make([]byte, 1250)...)
 	transfer(client, peer, req, dtls, rtp)
 	transfer(peer, client, resp, dtls, rtp)
@@ -200,6 +200,10 @@ func TestLocalTLSBidirectionalAndCancel(t *testing.T) {
 	after := stats()
 	if after.IceSent-before.IceSent != 1 || after.IceReceived-before.IceReceived != 1 ||
 		after.DtlsSent-before.DtlsSent != 1 || after.DtlsReceived-before.DtlsReceived != 1 ||
+		after.DtlsHandshakeReceived-before.DtlsHandshakeReceived != 1 || after.DtlsHandshakeSent-before.DtlsHandshakeSent != 1 ||
+		after.DtlsAlertReceived-before.DtlsAlertReceived != 1 || after.DtlsAlertSent-before.DtlsAlertSent != 1 ||
+		after.DtlsAppReceived-before.DtlsAppReceived != 1 || after.DtlsAppSent-before.DtlsAppSent != 1 ||
+		after.DtlsMaxReceived != max(int64(len(dtls)), before.DtlsMaxReceived) || after.DtlsMaxSent != max(int64(len(dtls)), before.DtlsMaxSent) ||
 		after.RtcDropped-before.RtcDropped != 4 || after.Traffic-before.Traffic != int64(len(req)+len(resp)+2*(len(dtls)+len(rtp))) {
 		t.Fatal("unexpected media counters")
 	}

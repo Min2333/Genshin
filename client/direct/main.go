@@ -108,14 +108,23 @@ func open(ix int, card *net.IPNet, kind string, routes *routeGuard, servers *[]*
 var alive atomic.Int64
 
 type trafficStats struct {
-	Flows, Traffic, RouteBlocks, TCPFlows                                             int64
-	IceSent, IceReceived, DtlsSent, DtlsReceived, IceTimeouts, IceRetried, RtcDropped int64
+	Flows, Traffic, RouteBlocks, TCPFlows                                                                                                  int64
+	IceSent, IceReceived, DtlsSent, DtlsReceived, IceTimeouts, IceRetried, RtcDropped                                                      int64
+	DtlsMaxSent, DtlsMaxReceived, DtlsAlertSent, DtlsAlertReceived, DtlsHandshakeSent, DtlsHandshakeReceived, DtlsAppSent, DtlsAppReceived int64
 }
 
 func stats() trafficStats {
 	return trafficStats{Flows: allocation.Load(), TCPFlows: tcpFlows.Load(), Traffic: totalBytes.Load(), RouteBlocks: routeBlocks.Load(),
 		IceSent: iceSent.Load(), IceReceived: iceReceived.Load(), DtlsSent: dtlsSent.Load(), DtlsReceived: dtlsReceived.Load(),
-		IceTimeouts: iceTimeouts.Load(), IceRetried: iceRetried.Load(), RtcDropped: rtcDropped.Load()}
+		IceTimeouts: iceTimeouts.Load(), IceRetried: iceRetried.Load(), RtcDropped: rtcDropped.Load(),
+		DtlsMaxSent:           sentRecords.max.Load(),
+		DtlsMaxReceived:       receivedRecords.max.Load(),
+		DtlsAlertSent:         sentRecords.alert.Load(),
+		DtlsAlertReceived:     receivedRecords.alert.Load(),
+		DtlsHandshakeSent:     sentRecords.handshake.Load(),
+		DtlsHandshakeReceived: receivedRecords.handshake.Load(),
+		DtlsAppSent:           sentRecords.app.Load(),
+		DtlsAppReceived:       receivedRecords.app.Load()}
 }
 
 func main() {

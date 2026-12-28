@@ -133,6 +133,12 @@ func ownsCard(ix int, ip net.IP) *net.IPNet {
 	}
 	return nil
 }
+
+// A UDP payload exceeding the read buffer is already discarded by Winsock.
+// Treat that one datagram as a drop, not as a failed media allocation.
+func truncatedDatagram(err error) bool {
+	return errors.Is(err, windows.WSAEMSGSIZE)
+}
 func pin(ix int, ip net.IP) (*net.UDPConn, error) {
 	if ownsCard(ix, ip) == nil {
 		return nil, errPolicy

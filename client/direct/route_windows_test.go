@@ -53,7 +53,16 @@ func TestRouteInputsAndCounters(t *testing.T) {
 	}
 	raw, err := json.Marshal(stats())
 	var report map[string]int64
-	if err != nil || json.Unmarshal(raw, &report) != nil || len(report) != 11 ||
+	if err != nil || json.Unmarshal(raw, &report) != nil || len(report) != 19 ||
+		report["DtlsMaxSent"] != before.DtlsMaxSent ||
+		report["DtlsMaxReceived"] != before.DtlsMaxReceived ||
+		report["DtlsAlertSent"] != before.DtlsAlertSent ||
+		report["DtlsAlertReceived"] != before.DtlsAlertReceived ||
+		report["DtlsHandshakeSent"] != before.DtlsHandshakeSent ||
+		report["DtlsHandshakeReceived"] != before.DtlsHandshakeReceived ||
+		report["DtlsAppSent"] != before.DtlsAppSent ||
+		report["DtlsAppReceived"] != before.DtlsAppReceived ||
+
 		report["IceSent"] != before.IceSent || report["IceReceived"] != before.IceReceived || report["DtlsSent"] != before.DtlsSent ||
 		report["DtlsReceived"] != before.DtlsReceived || report["IceTimeouts"] != before.IceTimeouts || report["IceRetried"] != before.IceRetried ||
 		report["RtcDropped"] != before.RtcDropped || report["TCPFlows"] != before.TCPFlows ||

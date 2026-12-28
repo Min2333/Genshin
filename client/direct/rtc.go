@@ -106,7 +106,7 @@ func isRTC(b []byte) bool {
 	if len(b) < 4 || len(b) > 8192 {
 		return false
 	}
-	return ice(b) || (len(b) >= 13 && b[0] >= 20 && b[0] <= 25 && b[1] == 254) || (len(b) >= 8 && b[0] >= 128 && b[0] <= 191)
+	return ice(b) || isDTLS(b) || (len(b) >= 8 && b[0] >= 128 && b[0] <= 191)
 }
 func (c *mediaPort) permit(b []byte, a *net.UDPAddr) bool {
 	if a == nil || a.Port != 7882 || !isRTC(b) || !c.source.allowed(a.IP) {
@@ -179,12 +179,16 @@ func (c *mediaPort) ReadFrom(b []byte) (int, net.Addr, error) {
 			continue
 		}
 		if e != nil {
+			if truncatedDatagram(e) {
+				rtcDropped.Add(1)
+				continue
+			}
 			return 0, nil, e
 		}
 		if !c.permit(buf[:n], a) || !c.path.acceptUDP() {
 			continue
 		}
-		c.pending = buf[:n]
+		c.queueInbound(buf[:n])
 		if n := c.deliver(b); n > 0 {
 			return n, a, nil
 		}

@@ -116,6 +116,7 @@ func forwardICE(c *mediaPort, src, dst net.Conn, toServer bool) {
 			iceReceived.Add(1)
 		} else if isDTLS(p) {
 			dtlsReceived.Add(1)
+			receivedRecords.observe(p)
 		}
 		totalBytes.Add(int64(n))
 	}

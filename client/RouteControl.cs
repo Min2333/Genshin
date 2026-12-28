@@ -130,6 +130,7 @@ sealed class RouteControl:IDisposable {
  internal sealed class MediaStats {
   public int accepted,sent,rejected;
   public long mediaTx,mediaRx,routeBlocks,flows,iceSent,iceReceived,dtlsSent,dtlsReceived,iceTimeouts,iceRetried,rtcDropped;
+  public long dtlsMaxSent,dtlsMaxReceived,dtlsAlertSent,dtlsAlertReceived,dtlsHandshakeSent,dtlsHandshakeReceived,dtlsAppSent,dtlsAppReceived;
  }
  internal MediaStats MediaBaseline(){
   var lease=link.Lease;var d=direct;
@@ -143,6 +144,14 @@ sealed class RouteControl:IDisposable {
    iceReceived=d==null?0:Interlocked.Read(ref d.IceReceived),
    dtlsSent=d==null?0:Interlocked.Read(ref d.DtlsSent),
    dtlsReceived=d==null?0:Interlocked.Read(ref d.DtlsReceived),
+   dtlsMaxSent=d==null?0:Interlocked.Read(ref d.DtlsMaxSent),
+   dtlsMaxReceived=d==null?0:Interlocked.Read(ref d.DtlsMaxReceived),
+   dtlsAlertSent=d==null?0:Interlocked.Read(ref d.DtlsAlertSent),
+   dtlsAlertReceived=d==null?0:Interlocked.Read(ref d.DtlsAlertReceived),
+   dtlsHandshakeSent=d==null?0:Interlocked.Read(ref d.DtlsHandshakeSent),
+   dtlsHandshakeReceived=d==null?0:Interlocked.Read(ref d.DtlsHandshakeReceived),
+   dtlsAppSent=d==null?0:Interlocked.Read(ref d.DtlsAppSent),
+   dtlsAppReceived=d==null?0:Interlocked.Read(ref d.DtlsAppReceived),
    iceTimeouts=d==null?0:Interlocked.Read(ref d.IceTimeouts),
    iceRetried=d==null?0:Interlocked.Read(ref d.IceRetried),
    rtcDropped=d==null?0:Interlocked.Read(ref d.RtcDropped)
@@ -173,6 +182,14 @@ sealed class RouteControl:IDisposable {
    iceReceived=media.iceReceived,
    dtlsSent=media.dtlsSent,
    dtlsReceived=media.dtlsReceived,
+   dtlsMaxSent=media.dtlsMaxSent,
+   dtlsMaxReceived=media.dtlsMaxReceived,
+   dtlsAlertSent=media.dtlsAlertSent,
+   dtlsAlertReceived=media.dtlsAlertReceived,
+   dtlsHandshakeSent=media.dtlsHandshakeSent,
+   dtlsHandshakeReceived=media.dtlsHandshakeReceived,
+   dtlsAppSent=media.dtlsAppSent,
+   dtlsAppReceived=media.dtlsAppReceived,
    iceTimeouts=media.iceTimeouts,
    iceRetried=media.iceRetried,
    rtcDropped=media.rtcDropped,

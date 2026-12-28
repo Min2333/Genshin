@@ -36,7 +36,7 @@ static class InstallTests {
   var menu=Path.Combine(lab,"menu","Oopz 同屏.lnk");
   if(!Entry.RegPath.StartsWith(@"Software\Classes\tongping-oopz-verify-")||!Entry.Target.StartsWith(lab+Path.DirectorySeparatorChar))throw new IOException("bad fixture");
   Entry.Install(true,true);
-  string previous=Environment.GetCommandLineArgs().Contains("early")?"1.6.2":"1.7.4";
+  string previous=Environment.GetCommandLineArgs().Contains("early")?"1.6.2":"1.7.5";
   // Generate a harmless versioned fixture instead of embedding a prior team package.
   var old=BuildSample(previous+".0");
   var newer=BuildSample("99.0.0.0");

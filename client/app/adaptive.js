@@ -50,12 +50,16 @@ const Adaptive=(()=>{
   if(x.profile.h!==1080||!source||source<=720)return {scale:1,height:source};
   const minLevel=count>=5?2:count>=4?1:0;
   p.level=Math.max(p.level||0,minLevel);
+  // The bandwidth estimate ramps from zero when the sender first goes live.
+  // Avoid treating these first frames as evidence of sustained overload.
+  if(r&&Number.isFinite(r.timestamp)&&(p.origin===undefined||p.origin>r.timestamp||r.id!==prev?.r?.id))p.origin=r.timestamp;
+  const warming=count===3&&Number.isFinite(p.origin)&&r?.timestamp-p.origin<4000;
   const dt=r?.timestamp-prev?.r?.timestamp;
   const input=camera?.frames-prev?.camera?.frames;
   const incoming=Number.isFinite(input)&&dt>0?input*1000/dt:x.captureFPS;
   const sent=(r?.framesSent-prev?.r?.framesSent)*1000/dt;
   const reliable=dt>500&&dt<3600&&r?.id===prev?.r?.id&&Number.isFinite(sent)&&sent>=0;
-  if(x.paused||!reliable){p.under=p.fast=0}
+  if(x.paused||!reliable||warming){p.under=p.fast=0}
   else if(p.hold>0){p.hold--}
   else{
    // A still desktop should never be mistaken for an overloaded video encoder.

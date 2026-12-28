@@ -14,15 +14,51 @@ var iceSent, iceReceived, dtlsSent, dtlsReceived, iceTimeouts, iceRetried, rtcDr
 
 const maxPacketSize = 8192
 
-func isDTLS(b []byte) bool {
+// Multiplexing only (RFC 7983 section 5.1, RFC 9147 section 4).
+// A DTLS 1.3 ciphertext starts with 001xxxxx, not a legacy type/version.
+// Pass it unchanged on an ICE-authorized flow. Only the endpoints know
+// the negotiated CID length and can authenticate protected records.
+func unifiedHeader(b []byte) bool {
+	if len(b) < 2 || b[0]&0xe0 != 0x20 {
+		return false
+	}
+	// RFC 9147 section 4.2.3 requires at least 16 bytes of ciphertext.
+	off := 2 + int((b[0]>>3)&1)
+	hasLength := b[0]&4 != 0
+	if hasLength {
+		off += 2
+	}
+	if len(b) < off+16 {
+		return false
+	}
+	if b[0]&0x10 != 0 || !hasLength {
+		return true
+	}
+	n := int(binary.BigEndian.Uint16(b[off-2 : off]))
+	return n >= 16 && n <= len(b)-off
+}
+func legacyHeader(b []byte) bool {
 	return len(b) >= 13 && b[0] >= 20 && b[0] <= 25 && b[1] == 254
+}
+func isDTLS(b []byte) bool {
+	return legacyHeader(b) || unifiedHeader(b)
 }
 func recordOutbound(b []byte) {
 	if ice(b) {
 		iceSent.Add(1)
 	} else if isDTLS(b) {
 		dtlsSent.Add(1)
+		sentRecords.observe(b)
 	}
+}
+
+// Observe the native datagram before TURN can split or discard it. Keep
+// the existing dtlsReceived count based on packets actually delivered.
+func (c *mediaPort) queueInbound(b []byte) {
+	if isDTLS(b) {
+		receivedRecords.observe(b)
+	}
+	c.pending = b
 }
 
 func (c *mediaPort) datagramBuffer() []byte {
@@ -39,7 +75,7 @@ func (c *mediaPort) datagramBuffer() []byte {
 func dtlsPrefix(packet []byte, limit int) int {
 	n, cut := 0, 0
 	for len(packet) > 0 {
-		if !isDTLS(packet) {
+		if !legacyHeader(packet) || packet[0] == 25 {
 			return 0
 		}
 		size := 13 + int(binary.BigEndian.Uint16(packet[11:13]))

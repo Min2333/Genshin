@@ -11,8 +11,32 @@ window.RTCPeerConnection=class extends BasePC{
   if(this.localPort)this.addEventListener?.('icecandidate',e=>{if(e.candidate)e.stopImmediatePropagation()});
   const a=attempt;
   if(!a)return;
-  // Only retain booleans and numeric error codes for this attempt. Raw ICE
-  // candidates, WebSocket failures and SDP can contain private information.
+  // Keep only enum values, never SDP, candidate addresses or certificate data.
+  const view={ice:'-',pc:'-',dtls:'-',version:''};
+  if((a.links??=[]).length<4)a.links.push(view);
+  const state=v=>['new','checking','connecting','connected','completed','disconnected','failed','closed'].includes(v)?v:'-';
+  const sample=(final=false)=>{
+   if(a!==attempt)return;
+   view.ice=state(this.iceConnectionState);view.pc=state(this.connectionState);
+   const dtls=this.sctp?.transport?.state;
+   if(dtls)view.dtls=state(dtls);
+   if(!this.getStats||!a.paired||view.pending&&!final)return;
+   const generation=view.generation=(view.generation||0)+1;
+   view.pending=true;
+   return (async()=>{
+    try{
+     const stats=await this.getStats();
+     if(a!==attempt||view.generation!==generation)return;
+     for(const t of stats.values())if(t.type==='transport'){
+      if(t.dtlsState)view.dtls=state(t.dtlsState);
+      const id=String(t.tlsVersion||'').toUpperCase();
+      if(id==='FEFC'||id==='FEFD')view.version=id==='FEFC'?'1.3':'1.2';
+      if(t.selectedCandidatePairId)break;
+     }
+    }catch{}finally{if(view.generation===generation)view.pending=false}
+   })();
+  };
+  (a.samples??=[]).push(sample);
   const on=(event,fn)=>this.addEventListener?.(event,e=>{if(a===attempt)fn(e)});
   on('icecandidate',e=>{if(e.candidate?.type==='relay')a.relay=true});
   on('icecandidateerror',e=>{
@@ -23,12 +47,12 @@ window.RTCPeerConnection=class extends BasePC{
    if(['checking','connected','completed','failed'].includes(ice))a.ice=true;
    if(ice==='connected'||ice==='completed')a.paired=true;
    if(ice==='failed')a.iceFailed=true;
-   a.update?.();
+   sample();a.update?.();
   });
   on('connectionstatechange',()=>{
    if(this.connectionState==='connected')a.pcReady=true;
    if(this.connectionState==='failed')a.pcFailed=true;
-   a.update?.();
+   sample();a.update?.();
   });
  }
  sameRoute(){
@@ -117,6 +141,9 @@ const team=(()=>{
   const elapsed=Math.max(0,Math.round(performance.now()-a.started));
   const tags=[a.signalled?'信令✓':'',a.relay?'本地中转✓':'',a.paired?'ICE✓':'',
    a.iceFailed?'ICE 失败':'',a.pcFailed?'媒体失败':'',a.iceError?'ICE 错误 '+a.iceError:''].filter(Boolean);
+  for(const [i,v] of (a.links||[]).entries()){
+   tags.push('PC'+(i+1)+' '+v.pc+' ICE '+v.ice+' DTLS '+v.dtls+(v.version?' '+v.version:''));
+  }
   const d=k=>delta(a,k);
   const stats=a.online&&!d('iceReceived')&&!d('dtlsReceived')?' · 音视频已通，计数待采样':
    ' · ICE 发/收 '+d('iceSent')+'/'+d('iceReceived')+' · DTLS 发/收 '+d('dtlsSent')+'/'+d('dtlsReceived');
@@ -377,6 +404,7 @@ const team=(()=>{
   const a=agent;agent=null;clearTimeout(timer);clearTimeout(a?.attrRetry);
   clearTimeout(a?.recoverTimer);clearTimeout(a?.connectTimer);a?.cancelConnect?.();
   if(attempt===a)attempt=null;
+  if(a){clearInterval(a.sampler);a.samples=null}
   if(routeChanged){retryAt=Date.now()+450;retries=0;lastCode=lastInfo=''}
   for(const cb of [...requests.values()])cb({});
   mates.clear();
@@ -424,6 +452,7 @@ const team=(()=>{
     const room=a.room=new LK.Room({adaptiveStream:false,dynacast:false,stopLocalTrackOnUnpublish:false,
      disconnectOnPageLeave:false,publishDefaults:{videoCodec:'h264',simulcast:false,backupCodec:false}});
     listen(a);attempt=a;a.update=display;display();
+    a.sampler=setInterval(()=>{if(a===attempt)for(const fn of a.samples||[])fn()},650);
     // The SDK resolves signaling first, then waits for the PC. A slow WebSocket
     // must not spend the separate ICE/DTLS budget; a stalled primary should
     // still switch promptly. Arm before connect() so no synchronous event races.
@@ -445,8 +474,17 @@ const team=(()=>{
       websocketTimeout:15000,peerConnectionTimeout:mediaMs+1000});
      pending.then(()=>{if(agent!==a)room.disconnect(false).catch(()=>{})},()=>{});
      await Promise.race([pending,deadline]);
+     // A final local snapshot avoids reporting a stale 'connecting' on success.
+     // Never hold up the room for an unresponsive diagnostics provider.
+     clearInterval(a.sampler);clearTimeout(a.connectTimer);
+     const finalStats=(a.samples||[]).map(fn=>fn(true)).filter(Boolean);
+     if(finalStats.length){
+      let cap;
+      try{await Promise.race([Promise.allSettled(finalStats),new Promise(res=>{cap=setTimeout(res,130)})])}
+      finally{clearTimeout(cap)}
+     }
     }finally{
-     clearTimeout(a.connectTimer);a.cancelConnect=a.beginMedia=a.update=null;
+     clearTimeout(a.connectTimer);clearInterval(a.sampler);a.samples=null;a.cancelConnect=a.beginMedia=a.update=null;
      if(attempt===a)attempt=null;
     }
     if(agent!==a)throw Error('cancelled');

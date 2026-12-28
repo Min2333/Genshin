@@ -27,6 +27,14 @@ internal sealed class CardLink:IDisposable {
   public long IceReceived{get;set;}
   public long DtlsSent{get;set;}
   public long DtlsReceived{get;set;}
+  public long DtlsMaxSent{get;set;}
+  public long DtlsMaxReceived{get;set;}
+  public long DtlsAlertSent{get;set;}
+  public long DtlsAlertReceived{get;set;}
+  public long DtlsHandshakeSent{get;set;}
+  public long DtlsHandshakeReceived{get;set;}
+  public long DtlsAppSent{get;set;}
+  public long DtlsAppReceived{get;set;}
   public long IceTimeouts{get;set;}
   public long IceRetried{get;set;}
   public long RtcDropped{get;set;}
@@ -40,6 +48,7 @@ internal sealed class CardLink:IDisposable {
  volatile bool ended,closed;
  public long Traffic,Flows,TCPFlows,RouteBlocks;
  public long IceSent,IceReceived,DtlsSent,DtlsReceived,IceTimeouts,IceRetried,RtcDropped;
+ public long DtlsMaxSent,DtlsMaxReceived,DtlsAlertSent,DtlsAlertReceived,DtlsHandshakeSent,DtlsHandshakeReceived,DtlsAppSent,DtlsAppReceived;
  ServiceLink.RouteLease mediaLease;
  string ticket;
  public async Task<LocalServer[]> Begin(PortRoute card,int[] pids,ServiceLink bridge){
@@ -98,6 +107,14 @@ internal sealed class CardLink:IDisposable {
      Interlocked.Exchange(ref IceReceived,r.IceReceived);
      Interlocked.Exchange(ref DtlsSent,r.DtlsSent);
      Interlocked.Exchange(ref DtlsReceived,r.DtlsReceived);
+     Interlocked.Exchange(ref DtlsMaxSent,r.DtlsMaxSent);
+     Interlocked.Exchange(ref DtlsMaxReceived,r.DtlsMaxReceived);
+     Interlocked.Exchange(ref DtlsAlertSent,r.DtlsAlertSent);
+     Interlocked.Exchange(ref DtlsAlertReceived,r.DtlsAlertReceived);
+     Interlocked.Exchange(ref DtlsHandshakeSent,r.DtlsHandshakeSent);
+     Interlocked.Exchange(ref DtlsHandshakeReceived,r.DtlsHandshakeReceived);
+     Interlocked.Exchange(ref DtlsAppSent,r.DtlsAppSent);
+     Interlocked.Exchange(ref DtlsAppReceived,r.DtlsAppReceived);
      Interlocked.Exchange(ref IceTimeouts,r.IceTimeouts);
      Interlocked.Exchange(ref IceRetried,r.IceRetried);
      Interlocked.Exchange(ref RtcDropped,r.RtcDropped);
