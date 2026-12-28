@@ -17,8 +17,14 @@ source = Path(__file__).with_name("install.sh").read_text(encoding="utf8")
 gate, check = re.findall(r"<<'PY'\n(.*?)\nPY\n", source, re.S)
 compile(check, 'installation_check', 'exec')
 openssl = shutil.which('openssl') or 'C:/Program Files/Git/usr/bin/openssl.exe'
-if openssl.startswith('C:/Program Files/Git/'):
-    os.environ.setdefault('OPENSSL_CONF','C:/Program Files/Git/mingw64/etc/ssl/openssl.cnf')
+# shutil.which() on Windows returns backslashes. Git for Windows may be
+# installed away from C: and its openssl.exe cannot resolve /usr/ssl by itself.
+exe = Path(openssl).resolve()
+if os.name == 'nt' and exe.parent.name.lower() == 'bin' and exe.parent.parent.name.lower() in ('usr', 'mingw64'):
+    config = exe.parent.parent.parent / 'mingw64' / 'etc' / 'ssl' / 'openssl.cnf'
+    if config.is_file():
+        os.environ.setdefault('OPENSSL_CONF', str(config))
+
 async def main(root):
     secret, proof = secrets.token_hex(32), secrets.token_hex(32)
     (root/'secret').write_text(secret)
